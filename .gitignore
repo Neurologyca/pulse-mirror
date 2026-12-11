@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+
+# Environment: never commit real secrets (.npmrc holds no secret, commit it)
+.env
+.env.local
+.env.*.local
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Vite cache
+.vite/
+
+# Logs
+logs/
+*.log

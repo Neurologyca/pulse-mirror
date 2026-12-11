@@ -1,0 +1,50 @@
+{
+  "name": "pulse-mirror",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.3"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "setup": "npx --yes dotenv-cli@11 -e .env -- npm install"
+  },
+  "dependencies": {
+    "@neurologyca/capture": "0.45.0",
+    "@neurologyca/circumplex": "^1.7.0",
+    "@vladmandic/face-api": "^1.7.15",
+    "driver.js": "^1.8.0",
+    "framer-motion": "^12.38.0",
+    "i18next": "^23.16.8",
+    "plotly.js-dist-min": "^3.5.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-i18next": "^15.1.3",
+    "react-plotly.js": "^2.6.0",
+    "react-router-dom": "^6.28.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^2.1.9",
+    "autoprefixer": "^10.4.20",
+    "dotenv-cli": "^11.0.0",
+    "jsdom": "^25.0.1",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.9"
+  }
+}

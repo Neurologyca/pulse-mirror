@@ -1,0 +1,105 @@
+import { useTranslation } from "react-i18next";
+
+export type ModuleIconType = "lavender" | "green" | "blue";
+
+export type HomeModuleCard = {
+  img: string;
+  alt: string;
+  headingKey?: string;
+  subheadingKey?: string;
+  heading?: string;
+  subheading?: string;
+  moduleIcon?: ModuleIconType;
+  /** Explicit image-tile background, chosen to contrast with this illustration's
+   * character color. Takes precedence over the moduleIcon-derived background. */
+  imgBg?: ModuleIconType;
+  disabled?: boolean;
+  comingSoonLabel?: string;
+};
+
+interface DashboardCardProps {
+  card: HomeModuleCard;
+  onClick?: () => void;
+  /** When true, the card fills its grid/flex cell instead of forcing the fixed carousel width. */
+  fluid?: boolean;
+  /** -1 in the Home contexts editor, where the card itself is not an action. */
+  tabIndex?: number;
+}
+
+export default function DashboardCard({
+  card,
+  onClick,
+  fluid = false,
+  tabIndex,
+}: DashboardCardProps) {
+  const { t } = useTranslation();
+  const disabled = Boolean(card.disabled);
+  const heading = card.heading ?? (card.headingKey ? t(card.headingKey) : "");
+  const subheading =
+    card.subheading ?? (card.subheadingKey ? t(card.subheadingKey) : "");
+  const comingSoonLabel = card.comingSoonLabel ?? t("home.testsSection.comingSoon");
+  const moduleIconBg: Record<ModuleIconType, string> = {
+    green: "bg-pulse-pastel-green",
+    lavender: "bg-pulse-pastel-purple",
+    blue: "bg-pulse-pastel-blue",
+  };
+  // Only cards with no real illustration assigned (e.g. the generic "more
+  // contexts to explore" tile) fall back to the shared "blocked" mystery-box
+  // image. Disabled/coming-soon cards that DO have a topic illustration
+  // (Speech interview, Speech press release, Sport...) keep showing it.
+  const useBlockedImage = !card.img;
+  const imgSrc = useBlockedImage ? "/images/illustrations/blocked.png" : card.img;
+  const imgAlt = useBlockedImage ? t("home.testsSection.comingSoon") : card.alt;
+  const imageBg = moduleIconBg[card.imgBg ?? card.moduleIcon ?? "lavender"];
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      tabIndex={tabIndex}
+      disabled={disabled}
+      aria-disabled={disabled}
+      className={`flex h-full ${fluid ? "w-full" : "w-[85vw] min-w-[85vw] max-w-[21.25rem] sm:w-[21.25rem] sm:min-w-[21.25rem] sm:flex-[0_0_21.25rem]"} flex-col gap-2 rounded-2xl border border-pulse-divider bg-white p-2 text-left relative transition-shadow duration-200 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-pulse-primary focus-visible:outline-none disabled:cursor-default disabled:hover:shadow-none cursor-pointer`}
+    >
+      <div className={`relative w-full aspect-video rounded-lg overflow-hidden ${imageBg}`}>
+        <img
+          className="w-full h-full object-contain p-3 block"
+          src={imgSrc}
+          alt={imgAlt}
+        />
+        {disabled && (
+          <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+            <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-black/10 bg-white/60 px-3 py-2 text-sm font-semibold shadow-sm">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 11 14"
+                fill="none"
+                height="1rem"
+                aria-label={t("home.testsSection.comingSoon")}
+              >
+                <path
+                  d="M9.33333 4.66667H8.66667V3.33333C8.66667 1.49333 7.17333 0 5.33333 0C3.49333 0 2 1.49333 2 3.33333V4.66667H1.33333C0.6 4.66667 0 5.26667 0 6V12.6667C0 13.4 0.6 14 1.33333 14H9.33333C10.0667 14 10.6667 13.4 10.6667 12.6667V6C10.6667 5.26667 10.0667 4.66667 9.33333 4.66667ZM5.33333 10.6667C4.6 10.6667 4 10.0667 4 9.33333C4 8.6 4.6 8 5.33333 8C6.06667 8 6.66667 8.6 6.66667 9.33333C6.66667 10.0667 6.06667 10.6667 5.33333 10.6667ZM7.4 4.66667H3.26667V3.33333C3.26667 2.19333 4.19333 1.26667 5.33333 1.26667C6.47333 1.26667 7.4 2.19333 7.4 3.33333V4.66667Z"
+                  fill="black"
+                />
+              </svg>
+              <p className="m-0">{t("home.testsSection.comingSoon")}</p>
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="flex gap-2 p-2">
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="m-0 min-w-0 text-base font-semibold text-pulse-black break-words">{heading}</p>
+            {disabled && (
+              <span className="shrink-0 text-xs font-bold uppercase tracking-wide text-white bg-pulse-primary rounded-full px-2 py-0.5 shadow-card">
+                {comingSoonLabel}
+              </span>
+            )}
+          </div>
+          <p className="hidden m-0 text-sm text-pulse-dark-grey">{subheading}</p>
+        </div>
+      </div>
+    </button>
+  );
+}

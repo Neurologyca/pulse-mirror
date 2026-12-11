@@ -1,0 +1,454 @@
+/* ─── Tailwind directives ─────────────────────────────────────────────────── */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Custom fonts ──────────────────────────────────────────────────────────── */
+@font-face {
+  font-family: 'NeuroFont';
+  src: url('/fonts/neuro-font.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Brand wordmark: NeuroFont + the logo's blue gradient clipped to the text
+   (same values as the sidebar logo in AppLayout). Used by the AI chat avatar. */
+.brand-k { font-family: 'NeuroFont', sans-serif; }
+.text-brand-gradient {
+  background: linear-gradient(to bottom, #3095FF 0%, #0052D9 81%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/*
+  Design tokens (colors, radii, font sizes) are injected as CSS custom
+  properties by the Tailwind plugin in tailwind.config.cjs.
+  Edit TOKENS there to change the entire front-end.
+*/
+
+/* ─── HCI emotion colors — used by charts (must stay in sync with tailwind config) */
+:root {
+  --hci-Stress:         #E74C3C;
+  --hci-Stress_intens:  #4B7BEC;
+  --hci-Frustration:    #F39C12;
+  --hci-Commitment:     #2980B9;
+  --hci-Confidence:     #2ECC71;
+  --hci-Coherence:      #8E44AD;
+  --hci-Interest:       #00A8A8;
+  --hci-Rejection:      #D63031;
+  --hci-Confusion:      #E67E22;
+  --hci-Comprehension:  #1ABC9C;
+  --hci-Relevance:      #D35400;
+  --hci-Awe:            #6C5CE7;
+  --hci-Joy:            #FFD93D;
+  --hci-Fear:           #0984E3;
+  --hci-Anger:          #EA2027;
+  --hci-Sadness:        #3498DB;
+  --hci-Surprise:       #E84393;
+  --hci-Love:           #FF6B81;
+  --hci-Guilt:          #C0392B;
+  --hci-Pride:          #55EFC4;
+  --hci-Shame:          #FD9644;
+  --hci-Trust:          #00CEC9;
+  --hci-Outrage:        #FD7272;
+  --hci-Curiosity:      #00B894;
+  --hci-Delight:        #FF9F43;
+  --hci-Anticipation:   #FFB400;
+  --hci-Anxiety:        #B53471;
+  --hci-Attention:      #1289A7;
+  --hci-Disapproval:    #C23616;
+  --hci-Disgust:        #44BD32;
+  --hci-Hope:           #00CEC9;
+  --hci-Neutral:        #7F8C8D;
+  --hci-Submission:     #9C88FF;
+  --hci-Envy:           #6AB04C;
+  --hci-workload_model: #9C6B3C;
+}
+
+/* ─── Theme transition — smooth color switch ──────────────────────────────── */
+*, *::before, *::after {
+  transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease;
+}
+
+/* ─── Dark mode — CSS variable overrides ──────────────────────────────────── */
+[data-theme="dark"] {
+  --color-bg:               #0E1015;
+  --color-bg-subtle:        #0A0C12;
+  --color-surface:          #171B27;
+  --color-text-primary:     #EEF1FA;
+  --color-text-secondary:   #8590A8;
+  --color-text-muted:       #565E74;
+  --color-border:           #232938;
+  --color-action:           #4A5FC4;
+  --color-action-hover:     #556BD5;
+  --color-action-active:    #3D50AB;
+  --color-action-subtle:    rgba(74, 95, 196, 0.16);
+  --color-secondary-hover:  #1E2333;
+  --color-secondary-active: #182030;
+  --color-nav-active:       #1A1F3D;
+  --color-nav-border:       #3A4290;
+  /* Brand blue on dark surfaces: navy #222A76 is unreadable as text on dark. */
+  --color-brand-blue:       #8EA2FF;
+  --color-brand-blue-selection: rgba(142, 162, 255, 0.28);
+  --color-error:            #FF6B7A;
+}
+
+/* Tailwind utility class overrides */
+[data-theme="dark"] .bg-white                             { background-color: #171B27; }
+[data-theme="dark"] .bg-white\/70                         { background-color: rgba(23, 27, 39, 0.7); }
+[data-theme="dark"] .bg-pulse-bg                          { background-color: #0E1015; }
+[data-theme="dark"] .bg-pulse-bg2                         { background-color: #0A0C12; }
+[data-theme="dark"] .text-pulse-black                     { color: #EEF1FA; }
+[data-theme="dark"] .text-pulse-dark-grey                 { color: #8590A8; }
+[data-theme="dark"] .text-pulse-grey                      { color: #565E74; }
+[data-theme="dark"] .border-pulse-divider                 { border-color: #232938; }
+[data-theme="dark"] .divide-pulse-divider > :not([hidden]) ~ :not([hidden]) { border-color: #232938; }
+[data-theme="dark"] .bg-pulse-nav-active                  { background-color: #1A1F3D; }
+[data-theme="dark"] .border-pulse-nav-border              { border-color: #3A4290; }
+[data-theme="dark"] .text-pulse-primary                   { color: #8EA2FF; }
+[data-theme="dark"] .bg-pulse-primary                     { background-color: #4A5FC4; }
+[data-theme="dark"] .border-pulse-primary                 { border-color: #8EA2FF; }
+[data-theme="dark"] .hover\:bg-pulse-accent:hover         { background-color: #556BD5; }
+[data-theme="dark"] .text-pulse-error                     { color: #FF6B7A; }
+[data-theme="dark"] .bg-pulse-error                       { background-color: #FF6B7A; }
+[data-theme="dark"] .bg-pulse-divider                     { background-color: #232938; }
+
+/* Component class overrides (bypass @apply bg-white inlining) */
+[data-theme="dark"] .card                                 { background-color: #171B27; border-color: #232938; }
+[data-theme="dark"] .btn-outline                          { background-color: #171B27; }
+[data-theme="dark"] .input-field                          { background-color: #171B27; }
+[data-theme="dark"] .login-input                          { background-color: #171B27; }
+[data-theme="dark"] .page-gradient                        { background: linear-gradient(to top left, #252B4C 0%, #181D35 60%) !important; }
+
+/* Opacity variant overrides */
+[data-theme="dark"] .bg-pulse-primary\/5                  { background-color: rgba(74, 95, 196, 0.16); }
+[data-theme="dark"] .bg-pulse-divider\/50                 { background-color: rgba(35, 41, 56, 0.6); }
+[data-theme="dark"] .hover\:bg-pulse-divider\/50:hover    { background-color: rgba(35, 41, 56, 0.6); }
+[data-theme="dark"] .hover\:bg-pulse-divider\/40:hover    { background-color: rgba(35, 41, 56, 0.45); }
+[data-theme="dark"] .border-pulse-grey\/40                { border-color: rgba(86, 94, 116, 0.4); }
+[data-theme="dark"] .hover\:border-pulse-primary\/40:hover { border-color: rgba(142, 162, 255, 0.45); }
+
+/* Hover/focus overrides */
+[data-theme="dark"] .hover\:text-pulse-black:hover        { color: #EEF1FA; }
+[data-theme="dark"] .hover\:text-pulse-primary:hover      { color: #8EA2FF; }
+[data-theme="dark"] .hover\:bg-pulse-bg2:hover            { background-color: #0A0C12; }
+[data-theme="dark"] .focus-visible\:ring-pulse-primary:focus-visible { --tw-ring-color: #8EA2FF; }
+
+/* Baseline step */
+[data-theme="dark"] .baseline-dot                         { background-color: #EEF1FA; }
+[data-theme="dark"] .baseline-track                       { stroke: #232938; }
+
+/* Shadows */
+[data-theme="dark"] .shadow-card  { box-shadow: 0 1px 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.5); }
+[data-theme="dark"] .shadow-modal { box-shadow: 0 24px 48px rgba(0,0,0,0.8); }
+
+/* ─── Base styles ─────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--color-brand-blue-selection);
+  color: var(--color-text-primary);
+}
+
+#root {
+  height: 100%;
+}
+
+/* Eyetracker package native top-right close ("X") hidden in favor of app CloseIcon */
+.eyetracker-shell button.absolute.top-4.right-4.transition-colors:not(.eyetracker-shell-close) {
+  display: none;
+}
+
+/* Keep eyetracker primary CTA text consistent with app buttons in light mode.
+   Scope to buttons whose *background* is the primary color — not buttons that
+   only use it for border-color (e.g. the "Yes" / glasses-question button). */
+[data-theme="light"] .eyetracker-shell button[style*="background: var(--et-primary)"] {
+  color: #FFFFFF !important;
+}
+
+/* Restore smooth position animation for calibration dot movement.
+   v0.4.3 removed the transition from the dot-container div (class="absolute")
+   that holds left/top %. Targeting the exact single-class "absolute" avoids
+   matching other positioned elements that must jump instantly. */
+.eyetracker-shell div[class="absolute"] {
+  transition: left 0.65s cubic-bezier(0.4, 0, 0.2, 1), top 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Reusable component classes ──────────────────────────────────────────── */
+@layer components {
+  /* Primary button — padding and font-size from TOKENS.button (responsive via media query below) */
+  .btn-primary {
+    @apply bg-pulse-primary text-white font-medium rounded-btn
+           transition-all duration-200 cursor-pointer
+           disabled:opacity-50 disabled:cursor-not-allowed;
+    padding: var(--button-py-mobile) var(--button-px-mobile);
+    font-size: var(--button-font-size-mobile);
+    line-height: 1.4;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-action-hover);
+    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.10);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    background-color: var(--color-action-active);
+    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.20) inset;
+    transform: translateY(1px);
+  }
+
+  .btn-primary:focus-visible {
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 2px;
+  }
+
+  /* Secondary / outline button */
+  .btn-outline {
+    @apply border border-pulse-primary text-pulse-primary font-medium rounded-btn
+           transition-all duration-200 cursor-pointer;
+    background-color: var(--color-surface);
+    padding: var(--button-py-mobile) var(--button-px-mobile);
+    font-size: var(--button-font-size-mobile);
+    line-height: 1.4;
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    background-color: var(--color-secondary-hover);
+  }
+
+  .btn-outline:active:not(:disabled) {
+    background-color: var(--color-secondary-active);
+    border-color: var(--color-action-active);
+    transform: translateY(1px);
+  }
+
+  .btn-outline:focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
+  }
+
+  /* Card surface */
+  .card {
+    @apply rounded-card shadow-card border border-pulse-divider p-4;
+    background-color: var(--color-surface);
+  }
+
+  /* Input field */
+  .input-field {
+    @apply w-full border border-pulse-divider rounded-input px-4 py-2.5
+           text-pulse-black placeholder-pulse-grey
+           focus:outline-none focus:ring-2 focus:ring-pulse-primary focus:border-transparent
+           transition-shadow duration-150;
+    background-color: var(--color-surface);
+  }
+
+  /* Page-level heading — all <h1> must use this class */
+  .heading-page {
+    @apply font-extrabold leading-tight;
+    font-size: var(--font-size-3xl);
+    color: var(--color-text-primary);
+  }
+
+  /* Calibration dot and progress ring — dark overrides in [data-theme="dark"] block */
+  .baseline-dot   { background-color: #0F172B; }
+  .baseline-track { stroke: #DAE1ED; }
+
+  /* Custom scrollbar — use this class on every scrollable container */
+  .scrollbar-app {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(122, 155, 107, 0.55) transparent;
+  }
+  .scrollbar-app::-webkit-scrollbar {
+    width: 4px;
+  }
+  .scrollbar-app::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-app::-webkit-scrollbar-thumb {
+    background-color: rgba(122, 155, 107, 0.55);
+    border-radius: 999px;
+  }
+  .scrollbar-app::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(122, 155, 107, 0.85);
+  }
+
+  /* Dual-range slider — two stacked range inputs over a shared track */
+  .range-dual {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    pointer-events: none;
+  }
+  .range-dual::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    pointer-events: auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--color-action);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    cursor: grab;
+  }
+  .range-dual::-webkit-slider-thumb:active { cursor: grabbing; }
+  .range-dual::-moz-range-thumb {
+    pointer-events: auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--color-action);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    cursor: grab;
+  }
+
+
+  /* Login form input */
+  .login-input {
+    @apply w-full border border-gray-300 rounded-lg px-3 py-2.5 text-base
+           text-pulse-black placeholder-gray-400
+           focus:outline-none focus:border-pulse-primary
+           transition-colors duration-150 disabled:opacity-50;
+    background-color: var(--color-surface);
+  }
+
+  /* Page-level gradient background */
+  .page-gradient {
+    background: linear-gradient(to top left, #E8EAF6 0%, #FDFDF9 55%);
+  }
+}
+
+/* Autofill override — neutralizes the browser's yellow/light autofill background */
+.login-input:-webkit-autofill,
+.login-input:-webkit-autofill:hover,
+.login-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: #0F172B;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+[data-theme="dark"] .login-input:-webkit-autofill,
+[data-theme="dark"] .login-input:-webkit-autofill:hover,
+[data-theme="dark"] .login-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #171B27 inset;
+  -webkit-text-fill-color: #EEF1FA;
+}
+
+/* Desktop button sizes — edit TOKENS.button in tailwind.config.cjs to change globally */
+@media (min-width: 768px) {
+  .btn-primary,
+  .btn-outline {
+    padding: var(--button-py) var(--button-px);
+    font-size: var(--button-font-size);
+  }
+}
+
+/* ─── Animations ──────────────────────────────────────────────────────────── */
+@keyframes eye-blink {
+  0%, 100%  { transform: scaleY(1);    }
+  40%, 60%  { transform: scaleY(0.04); }
+}
+
+.eye-blink {
+  animation: eye-blink 280ms ease-in-out forwards;
+}
+
+@keyframes typingDot {
+  0%, 60%, 100% { opacity: 0.5;  transform: translateY(0); }
+  30%           { opacity: 1;    transform: translateY(-5px); }
+}
+
+@keyframes chatMsgEnter {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Shimmer placeholder for loading lists (e.g. SessionsPage) */
+/* Timeline scrubber (HciPlayback). Fixed 16px thumb so the slider can be
+   aligned to the chart's time axis; keep in sync with SCRUB_THUMB. */
+.range-scrub {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+.range-scrub::-webkit-slider-runnable-track { height: 4px; border-radius: 9999px; background: theme('colors.pulse-divider'); }
+.range-scrub::-moz-range-track { height: 4px; border-radius: 9999px; background: theme('colors.pulse-divider'); }
+.range-scrub::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px; margin-top: -6px; border-radius: 9999px;
+  background: theme('colors.pulse-primary'); border: 2px solid white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.range-scrub::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 9999px;
+  background: theme('colors.pulse-primary'); border: 2px solid white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.range-scrub:focus { outline: none; }
+.range-scrub:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(34, 42, 118, 0.3); }
+.range-scrub:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(34, 42, 118, 0.3); }
+[data-theme="dark"] .range-scrub::-webkit-slider-runnable-track { background: #232938; }
+[data-theme="dark"] .range-scrub::-moz-range-track { background: #232938; }
+[data-theme="dark"] .range-scrub::-webkit-slider-thumb { background: #4A5FC4; border-color: #171B27; }
+[data-theme="dark"] .range-scrub::-moz-range-thumb { background: #4A5FC4; border-color: #171B27; }
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--color-skeleton-base, rgba(0,0,0,0.06)) 25%, var(--color-skeleton-shine, rgba(0,0,0,0.12)) 50%, var(--color-skeleton-base, rgba(0,0,0,0.06)) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+[data-theme="dark"] .skeleton-shimmer {
+  --color-skeleton-base: rgba(255,255,255,0.05);
+  --color-skeleton-shine: rgba(255,255,255,0.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer { animation: none; }
+}
+
+@keyframes skeletonShimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+@keyframes wavebar {
+  from { transform: scaleY(0.4); opacity: 0.6; }
+  to   { transform: scaleY(1.0); opacity: 1.0; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
