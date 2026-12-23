@@ -1,72 +1,108 @@
-import { useEffect, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import type { CircumplexFrameInfo, CircumplexTab } from '@neurologyca/circumplex'
 import type { PlaybackSync } from './playbackSync'
 
-// DOM bridge to the circumplex "temporal evolution" tab.
+// Bridge to the circumplex "temporal evolution" (animation) tab.
 //
-// WORKAROUND: @neurologyca/circumplex 1.7.0 keeps isPlaying / currentFrame
-// internal (no controlled props, no callbacks). Until it exposes them, this
-// hook reads and drives its own controls:
-//   .anim-toggle-btn   play/pause toggle (its label is "Play" while paused)
-//   .anim-time-value   current frame index (text)
-//   .anim-time-slider  frame slider (onChange jumps to that frame)
-// and the tab panel's inline display to know whether the tab is visible.
-// Replace with the library's props when available.
+// WORKAROUND: @neurologyca/circumplex 2.0.0 exposes callbacks (onFrameChange,
+// onTabChange) but no controlled isPlaying / currentFrame props. This hook:
+//   - receives the frame through onFrameChange (source 'animation') and the
+//     active tab through onTabChange (pass both returned handlers to the
+//     dashboard);
+//   - observes the play state in the DOM: .anim-toggle-btn[aria-pressed];
+//   - drives the dashboard by clicking .anim-toggle-btn and setting
+//     .anim-time-slider (frame index, max = last frame).
+// Only the active tab is mounted, so the animation controls exist in the DOM
+// only while the "animation" tab is active. Replace the DOM part with the
+// library's controlled props when available.
 
 const SELF_ECHO_MS = 250
 
-export function useCircumplexSync(rootRef: RefObject<HTMLElement>, sync: PlaybackSync | undefined) {
+export interface CircumplexSyncHandlers {
+  onFrameChange: (frame: CircumplexFrameInfo) => void
+  onTabChange: (tab: CircumplexTab) => void
+}
+
+export function useCircumplexSync(rootRef: RefObject<HTMLElement>, sync: PlaybackSync | undefined): CircumplexSyncHandlers {
+  const bridge = useRef<CircumplexSyncHandlers | null>(null)
+
   useEffect(() => {
     const root = rootRef.current
     if (!sync || !root) return
 
-    let playLabel: string | null = null
     let lastPlaying = false
     let lastFrame = -1
     let ignoreUntil = 0
     let pending: number | undefined
+    // Entering the animation tab (or mounting) only records the starting
+    // state: it must not move the timeline.
+    let playBaseline = true
+    let frameBaseline = true
 
-    const q = () => {
-      const btn = root.querySelector<HTMLButtonElement>('.anim-toggle-btn')
-      const slider = root.querySelector<HTMLInputElement>('.anim-time-slider')
-      const value = root.querySelector<HTMLElement>('.anim-time-value')
-      const panel = btn?.closest<HTMLElement>('.tab-panel') ?? null
-      return { btn, slider, value, panel }
-    }
-    const available = (panel: HTMLElement | null) => !!panel && panel.style.display !== 'none'
+    const q = () => ({
+      btn: root.querySelector<HTMLButtonElement>('.anim-toggle-btn'),
+      slider: root.querySelector<HTMLInputElement>('.anim-time-slider'),
+    })
     const frameCount = (slider: HTMLInputElement | null) => (slider ? Number(slider.max) + 1 : 0)
-    const isPlaying = (btn: HTMLButtonElement | null) => {
-      if (!btn) return false
-      const label = btn.textContent?.trim() ?? ''
-      if (playLabel === null) playLabel = label // mounts paused (autoPlay is off)
-      return label !== playLabel
+    const isPlaying = (btn: HTMLButtonElement | null) => btn?.getAttribute('aria-pressed') === 'true'
+    // Last known frame count: the slider is gone once the tab is left.
+    let lastCount = 0
+    const posOf = (frame: number) => {
+      const { slider } = q()
+      if (slider) lastCount = frameCount(slider)
+      return lastCount > 1 && frame >= 0 ? frame / (lastCount - 1) : 0
     }
 
-    // The first read only records the starting state: mounting the circumplex
-    // must not move the timeline.
-    let baselined = false
-    const check = () => {
-      const { btn, slider, value, panel } = q()
-      sync.circumplexAvailable = available(panel)
-      const n = frameCount(slider)
-      const frame = value ? Number(value.textContent) : -1
+    const { slider: initialSlider } = q()
+    if (initialSlider) {
+      lastFrame = Number(initialSlider.value)
+      frameBaseline = false
+    }
+
+    const checkPlaying = () => {
+      const { btn } = q()
+      sync.circumplexAvailable = !!btn
+      if (!btn) {
+        // Leaving the tab pauses the animation inside the library: tell the
+        // timeline, which otherwise keeps following a clock that has stopped.
+        if (!playBaseline && lastPlaying) sync.emit({ type: 'pause', pos: posOf(lastFrame), from: 'circumplex' })
+        lastPlaying = false
+        playBaseline = true
+        return
+      }
       const playing = isPlaying(btn)
-      const echo = performance.now() < ignoreUntil
-      const pos = n > 1 && frame >= 0 ? frame / (n - 1) : 0
-      if (!baselined) {
-        if (!btn || !value) return
-        baselined = true
-        lastFrame = frame
+      if (playBaseline) {
+        playBaseline = false
         lastPlaying = playing
         return
       }
-      if (frame !== lastFrame) {
-        lastFrame = frame
-        if (!echo && frame >= 0 && sync.circumplexAvailable) sync.emit({ type: 'seek', pos, from: 'circumplex' })
-      }
       if (playing !== lastPlaying) {
         lastPlaying = playing
-        if (!echo) sync.emit({ type: playing ? 'play' : 'pause', pos, from: 'circumplex' })
+        if (performance.now() >= ignoreUntil) sync.emit({ type: playing ? 'play' : 'pause', pos: posOf(lastFrame), from: 'circumplex' })
       }
+    }
+
+    bridge.current = {
+      onTabChange: (tab) => {
+        sync.circumplexAvailable = tab === 'animation'
+        if (tab === 'animation') {
+          playBaseline = true
+          frameBaseline = true
+        }
+      },
+      onFrameChange: (frame) => {
+        if (frame.source !== 'animation') return
+        if (frameBaseline) {
+          frameBaseline = false
+          lastFrame = frame.index
+          return
+        }
+        if (frame.index === lastFrame) return
+        lastFrame = frame.index
+        if (performance.now() >= ignoreUntil && sync.circumplexAvailable) {
+          sync.emit({ type: 'seek', pos: posOf(frame.index), from: 'circumplex' })
+        }
+      },
     }
 
     const setFrame = (slider: HTMLInputElement, frame: number) => {
@@ -79,8 +115,8 @@ export function useCircumplexSync(rootRef: RefObject<HTMLElement>, sync: Playbac
 
     const unsubscribe = sync.subscribe((e) => {
       if (e.from === 'circumplex') return
-      const { btn, slider, panel } = q()
-      if (!btn || !slider || !available(panel)) return
+      const { btn, slider } = q()
+      if (!btn || !slider) return
       ignoreUntil = performance.now() + SELF_ECHO_MS
       const n = frameCount(slider)
       const frame = Math.round(Math.max(0, Math.min(1, e.pos)) * Math.max(0, n - 1))
@@ -101,15 +137,24 @@ export function useCircumplexSync(rootRef: RefObject<HTMLElement>, sync: Playbac
       }, 60)
     })
 
-    const observer = new MutationObserver(check)
-    observer.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'max'] })
-    check()
+    const observer = new MutationObserver(checkPlaying)
+    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'value', 'max'] })
+    checkPlaying()
 
     return () => {
       observer.disconnect()
       unsubscribe()
       window.clearTimeout(pending)
+      bridge.current = null
       sync.circumplexAvailable = false
     }
   }, [rootRef, sync])
+
+  return useMemo<CircumplexSyncHandlers>(
+    () => ({
+      onFrameChange: (frame) => bridge.current?.onFrameChange(frame),
+      onTabChange: (tab) => bridge.current?.onTabChange(tab),
+    }),
+    [],
+  )
 }
