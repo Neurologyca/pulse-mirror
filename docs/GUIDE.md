@@ -50,7 +50,7 @@ Key rules this design enforces:
 
 ### Requirements
 
-- **Node 20.12 or newer** (22 recommended).
+- **Node 22.12 or newer** (raised for `@neurologyca/circumplex` 2.0; 2.1 needs only 18).
 - **Registry token** for the private `@neurologyca/*` packages (GitHub Packages). Neurologyca gives
   it with the invitation. It is not the Engine API key.
 - **Engine credentials** from DevLab: the Engine URL (your integration kit) and the API key (your

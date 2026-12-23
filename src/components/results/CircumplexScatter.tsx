@@ -18,7 +18,7 @@ interface Props {
 
 export default function CircumplexScatter({ framePoints, sync }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
-  useCircumplexSync(rootRef, sync)
+  const circumplexSync = useCircumplexSync(rootRef, sync)
   const { t }     = useTranslation()
   const { theme } = useThemeStore()
   const isDark    = theme === 'dark'
@@ -75,6 +75,11 @@ export default function CircumplexScatter({ framePoints, sync }: Props) {
         inspectorAccentColor={isDark ? '#4FC3F7' : '#222A76'}
         animationControlsBackgroundColor={isDark ? '#252D3D' : '#EEF0F7'}
         rangeSelectorBackgroundColor={isDark ? '#252D3D' : '#EEF0F7'}
+        theme={isDark ? 'dark' : 'light'}
+        // timestamp is the point index, not ms: show the index as the time.
+        timeFormat={(_ts, i) => String(i)}
+        onFrameChange={circumplexSync.onFrameChange}
+        onTabChange={circumplexSync.onTabChange}
       />
     </div>
   )
